@@ -2,22 +2,27 @@ import {useCallback,useState} from "react";
 import {Link,useFocusEffect} from "expo-router";
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
-import {AuthApiError,getLatestFreeDiagnosticReport,getLearnerVocabularyStats,getLearningProgressOverview,getNextLearningRecommendation,getSubscriptionStatus,type LearnerVocabularyStats,type LearningProgressOverview,type NextLearningRecommendation,type SavedFreeDiagnosticReport} from "../src/auth-api";
+import {AuthApiError,getLatestFreeDiagnosticReport,getLearnerVocabularyStats,getLearningProgressOverview,getNextLearningRecommendation,type LearnerVocabularyStats,type LearningProgressOverview,type NextLearningRecommendation,type SavedFreeDiagnosticReport} from "../src/auth-api";
 import {BrandMark,Eyebrow,SurfaceCard} from "../src/ui";
 import {colors,radius,space} from "../src/theme";
+
+function displayProgressPercent(value:number){
+ return Number.isFinite(value)?Math.max(0,Math.min(100,Math.round(value))):0;
+}
 
 export default function ProgressScreen(){
  const [report,setReport]=useState<SavedFreeDiagnosticReport|null>(null);
  const [learningProgress,setLearningProgress]=useState<LearningProgressOverview|null>(null);
  const [vocabularyStats,setVocabularyStats]=useState<LearnerVocabularyStats|null>(null);
  const [nextRecommendation,setNextRecommendation]=useState<NextLearningRecommendation|null>(null);
+ const [recommendationError,setRecommendationError]=useState("");
  const [reportLoading,setReportLoading]=useState(true);
  const [progressLoading,setProgressLoading]=useState(true);
  const [error,setError]=useState("");
  const [progressError,setProgressError]=useState("");
  const [refreshKey,setRefreshKey]=useState(0);
  const load=useCallback(async()=>{
-  setError("");setProgressError("");setReportLoading(true);setProgressLoading(true);
+  setError("");setProgressError("");setRecommendationError("");setReportLoading(true);setProgressLoading(true);
   const reportTask=(async()=>{
    try{setReport(await getLatestFreeDiagnosticReport());}
    catch(reason){
@@ -27,13 +32,14 @@ export default function ProgressScreen(){
   })();
   const learningTask=(async()=>{
    try{
-    const subscription=await getSubscriptionStatus();
-    if(subscription.active){
-     const [progress,vocabulary,recommendation]=await Promise.all([getLearningProgressOverview(),getLearnerVocabularyStats().catch(()=>null),getNextLearningRecommendation().catch(()=>null)]);
-     setLearningProgress(progress);setVocabularyStats(vocabulary?.stats??null);setNextRecommendation(recommendation);
-    }else{setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);}
+    const [progress,recommendation,vocabulary]=await Promise.all([
+     getLearningProgressOverview(),
+     getNextLearningRecommendation().then(value=>{setRecommendationError("");return value;}).catch(reason=>{setRecommendationError(reason instanceof Error?reason.message:"Could not load your next lesson.");return null;}),
+     getLearnerVocabularyStats().catch(()=>null)
+    ]);
+    setLearningProgress(progress);setNextRecommendation(recommendation);setVocabularyStats(vocabulary?.stats??null);
    }catch(reason){
-    setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);
+    setLearningProgress(null);setVocabularyStats(null);setNextRecommendation(null);setRecommendationError("");
     setProgressError(reason instanceof Error?reason.message:"Could not load your course progress.");
    }finally{setProgressLoading(false);}
   })();
@@ -56,23 +62,29 @@ export default function ProgressScreen(){
   {learningProgress?<SurfaceCard>
    <Eyebrow>COURSE PROGRESS</Eyebrow>
    <Text style={s.cardTitle}>Your learning journey</Text>
-   <Text style={s.courseOverall}>{learningProgress.summary.progress_percent}%</Text>
-   <View style={s.courseTrack}><View style={[s.courseFill,{width:`${learningProgress.summary.progress_percent}%` as `${number}%`}]}/></View>
+   <Text style={s.courseOverall}>{displayProgressPercent(learningProgress.summary.progress_percent)}%</Text>
+   <View style={s.courseTrack}><View style={[s.courseFill,{width:`${displayProgressPercent(learningProgress.summary.progress_percent)}%` as `${number}%`}]}/></View>
    <Text style={s.body}>{learningProgress.summary.completed_lessons} of {learningProgress.summary.total_lessons} lessons completed · {learningProgress.summary.started_lessons} started</Text>
    {learningProgress.courses.length?learningProgress.courses.map(course=><View key={course.id} style={s.courseRow}>
-    <View style={s.courseHeader}><Text style={s.courseTitle}>{course.title}</Text><Text style={s.coursePercent}>{course.progress_percent}%</Text></View>
-    <View style={s.courseTrack}><View style={[s.courseFill,{width:`${course.progress_percent}%` as `${number}%`}]}/></View>
+    <View style={s.courseHeader}><Text style={s.courseTitle}>{course.title}</Text><Text style={s.coursePercent}>{displayProgressPercent(course.progress_percent)}%</Text></View>
+    <View style={s.courseTrack}><View style={[s.courseFill,{width:`${displayProgressPercent(course.progress_percent)}%` as `${number}%`}]}/></View>
     <Text style={s.courseMeta}>{course.completed_lessons}/{course.total_lessons} lessons completed · {course.started_lessons} started</Text>
     {course.description?<Text style={s.courseDescription}>{course.description}</Text>:null}
    </View>):<Text style={s.body}>Published lessons for this learning direction will appear here as they become available.</Text>}
   </SurfaceCard>:null}
+  {!!recommendationError?<View style={s.error}><Text style={s.errorText}>Your course progress loaded, but the next lesson could not be retrieved: {recommendationError}</Text><Pressable onPress={()=>setRefreshKey(value=>value+1)}><Text style={s.retry}>Retry next lesson</Text></Pressable></View>:null}
   {nextRecommendation?.recommendation?<SurfaceCard soft>
    <Eyebrow>{nextRecommendation.recommendation.kind==="resume"?"PICK UP WHERE YOU LEFT OFF":"YOUR NEXT LESSON"}</Eyebrow>
    <Text style={s.cardTitle}>{nextRecommendation.recommendation.lesson.title}</Text>
    <Text style={s.body}>{nextRecommendation.recommendation.course.title} · {nextRecommendation.recommendation.module.title}</Text>
-   {nextRecommendation.recommendation.kind==="resume"?<Text style={s.courseMeta}>{nextRecommendation.recommendation.lesson.progress_percent}% completed</Text>:null}
+   {nextRecommendation.recommendation.kind==="resume"?<Text style={s.courseMeta}>{displayProgressPercent(nextRecommendation.recommendation.lesson.progress_percent)}% completed</Text>:null}
    <Text style={s.body}>{nextRecommendation.recommendation.reason}</Text>
    <Link href={{pathname:"/lesson/[id]",params:{id:nextRecommendation.recommendation.lesson.id}}} style={s.action}> {nextRecommendation.recommendation.kind==="resume"?"Resume lesson":"Start next lesson"} →</Link>
+  </SurfaceCard>:nextRecommendation?<SurfaceCard soft>
+   <Eyebrow>{nextRecommendation.availability==="no_unfinished_published_lessons"?"LEARNING MILESTONE":"LEARNING PATH"}</Eyebrow>
+   <Text style={s.cardTitle}>{nextRecommendation.availability==="no_unfinished_published_lessons"?"You’ve completed every available lesson!":"Your next lesson is on its way"}</Text>
+   <Text style={s.body}>{nextRecommendation.availability==="no_unfinished_published_lessons"?"Wonderful work. You have finished all currently published lessons in this learning direction. Keep your momentum with vocabulary review or a conversation with Gabroo.":"There are no accessible published lessons in this learning direction yet. Your progress will appear here when a lesson is released."}</Text>
+   <Link href={nextRecommendation.availability==="no_unfinished_published_lessons"?"/vocabulary":"/learn"} style={s.action}>{nextRecommendation.availability==="no_unfinished_published_lessons"?"Review your vocabulary →":"Explore the learning path →"}</Link>
   </SurfaceCard>:null}
   {vocabularyStats?<SurfaceCard>
    <Eyebrow>VOCABULARY PRACTICE</Eyebrow>

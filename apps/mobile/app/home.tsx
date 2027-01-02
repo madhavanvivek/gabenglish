@@ -2,7 +2,7 @@ import {useCallback,useState} from "react";
 import {Link,useFocusEffect} from "expo-router";
 import {ActivityIndicator,Pressable,ScrollView,StyleSheet,Text,View} from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
-import {AuthApiError,getLearnerMe,getSubscriptionStatus,listGabrooConversations,updateLearnerPreferences,type LearnerMe,type SubscriptionStatus,type GabrooConversation} from "../src/auth-api";
+import {AuthApiError,getLearnerMe,getSubscriptionStatus,listGabrooConversations,getNextLearningRecommendation,updateLearnerPreferences,type LearnerMe,type SubscriptionStatus,type GabrooConversation,type NextLearningRecommendation} from "../src/auth-api";
 import {BrandMark,SurfaceCard,Eyebrow} from "../src/ui";
 import {colors,radius,space} from "../src/theme";
 import {adjustGabrooSpeechRate,resolveLearningDirection} from "../src/learner-settings";
@@ -11,6 +11,10 @@ export default function HomeScreen(){
  const [learner,setLearner]=useState<LearnerMe|null>(null);
  const [subscription,setSubscription]=useState<SubscriptionStatus|null>(null);
  const [conversations,setConversations]=useState<GabrooConversation[]>([]);
+ const [recommendation,setRecommendation]=useState<NextLearningRecommendation["recommendation"]>(null);
+ const [recommendationAvailability,setRecommendationAvailability]=useState<NextLearningRecommendation["availability"]>("no_accessible_published_lessons");
+ const [recommendationLoading,setRecommendationLoading]=useState(true);
+ const [recommendationError,setRecommendationError]=useState(false);
  const [loading,setLoading]=useState(true);
  const [savingSpeed,setSavingSpeed]=useState(false);
  const [error,setError]=useState("");
@@ -20,17 +24,20 @@ export default function HomeScreen(){
  const [savingDirection,setSavingDirection]=useState(false);
  const [refreshKey,setRefreshKey]=useState(0);
  const load=useCallback(async()=>{
-  setLoading(true);setError("");setNotice("");
+  setLoading(true);setRecommendationLoading(true);setRecommendationError(false);setError("");setNotice("");
   try{
    const me=await getLearnerMe();
    setLearner(me);setSpeechRate(me.preferences?.gabroo_speech_rate??1);setLearningDirection(resolveLearningDirection(me.preferences?.learning_direction));
    const status=await getSubscriptionStatus();setSubscription(status);
+   try{const next=await getNextLearningRecommendation();setRecommendation(next.recommendation);setRecommendationAvailability(next.availability);}
+   catch{setRecommendation(null);setRecommendationError(true);}
+   finally{setRecommendationLoading(false);}
    if(status.active){
     try{setConversations((await listGabrooConversations()).conversations);}
     catch(reason){if(!(reason instanceof AuthApiError&&reason.status===403))throw reason;}
    }else setConversations([]);
   }catch(reason){
-   setError(reason instanceof Error?reason.message:"Could not load your learning home.");
+   setError(reason instanceof Error?reason.message:"Could not load your learning home.");setRecommendationError(true);setRecommendationLoading(false);
   }finally{setLoading(false);}
  },[]);
  useFocusEffect(useCallback(()=>{void load();},[load,refreshKey]));
@@ -40,6 +47,10 @@ export default function HomeScreen(){
   try{
    await updateLearnerPreferences({learning_direction:next});
    const me=await getLearnerMe();setLearner(me);setLearningDirection(resolveLearningDirection(me.preferences?.learning_direction));
+   setRecommendationLoading(true);setRecommendationError(false);
+   try{const next=await getNextLearningRecommendation();setRecommendation(next.recommendation);setRecommendationAvailability(next.availability);}
+   catch{setRecommendation(null);setRecommendationError(true);}
+   finally{setRecommendationLoading(false);}
    setNotice("Your learning direction preference is saved.");
   }catch(reason){setLearningDirection(previous);setError(reason instanceof Error?reason.message:"Could not save your learning direction.");}
   finally{setSavingDirection(false);}
@@ -60,6 +71,7 @@ export default function HomeScreen(){
    <View style={s.welcome}><Eyebrow>YOUR LEARNING SPACE</Eyebrow><Text style={s.greeting}>Hello{firstName?" "+firstName:""}! 👋</Text><Text style={s.intro}>{learningDirection==="ml_to_en"?"A little English, a little confidence — and Gabroo whenever you need a conversation.":"Learn Malayalam at your pace, with English explanations and Gabroo as your conversation buddy."}</Text></View>
    <SurfaceCard soft><Eyebrow>YOUR LEARNING DIRECTION</Eyebrow><Text style={s.cardTitle}>What would you like to learn?</Text><Text style={s.body}>Choose the language you want to learn. Your selection is saved to your account. The Malayalam course is still being prepared.</Text><Pressable accessibilityRole="button" accessibilityState={{selected:learningDirection==="ml_to_en"}} disabled={savingDirection} onPress={()=>void saveDirection("ml_to_en")} style={[s.directionOption,learningDirection==="ml_to_en"&&s.directionSelected]}><View style={s.directionCopy}><Text style={s.directionTitle}>English through Malayalam</Text><Text style={s.directionSub}>Learn English with Malayalam support</Text></View><Text style={s.directionMark}>{learningDirection==="ml_to_en"?"✓":"○"}</Text></Pressable><Pressable accessibilityRole="button" accessibilityState={{selected:learningDirection==="en_to_ml"}} disabled={savingDirection} onPress={()=>void saveDirection("en_to_ml")} style={[s.directionOption,learningDirection==="en_to_ml"&&s.directionSelected]}><View style={s.directionCopy}><Text style={s.directionTitle}>Malayalam through English</Text><Text style={s.directionSub}>Learn Malayalam with English explanations</Text></View><Text style={s.directionMark}>{learningDirection==="en_to_ml"?"✓":"○"}</Text></Pressable><Text style={s.directionNote}>{learningDirection==="ml_to_en"?"Your current English-learning journey remains selected.":"Malayalam learning is being prepared. Your selection is saved, but its reviewed lessons and full learning experience are not yet available."}</Text></SurfaceCard>
    <View style={s.hero}><View style={s.heroTop}><View style={s.avatar}><Text style={s.avatarText}>G</Text></View><View style={s.heroCopy}><Text style={s.heroEyebrow}>YOUR EVERYDAY LEARNING BUDDY</Text><Text style={s.heroTitle}>Talk to Gabroo</Text></View></View><Text style={s.heroBody}>{learningDirection==="ml_to_en"?"Start with any topic. Ask a question, practise a real-life situation, or simply say hello. You don't need to choose a lesson first.":"Start a conversation with Gabroo. Malayalam-specific teaching and reviewed lessons are still being prepared."}</Text>{active?<Link href="/gabroo" asChild><Pressable style={s.heroButton}><Text style={s.heroButtonText}>Start talking with Gabroo  →</Text></Pressable></Link>:<Link href="/account" asChild><Pressable style={s.heroButton}><Text style={s.heroButtonText}>View account and subscription  →</Text></Pressable></Link>}<Text style={s.heroFoot}>{active?"Included in your active Gabenglish subscription.":"An active subscription is required for open conversations."}</Text></View>
+   <SurfaceCard soft><Eyebrow>YOUR NEXT STEP</Eyebrow>{recommendationLoading?<Text style={s.body}>Finding your next published lesson…</Text>:recommendation?<><Text style={s.cardTitle}>{recommendation.kind==="resume"?"Continue where you left off":"Ready for your next lesson?"}</Text><Text style={s.body}>{recommendation.lesson.title} · {recommendation.module.title}</Text><View style={s.recommendationTrack}><View style={[s.recommendationFill,{width:`${recommendation.lesson.progress_percent}%`}]}/></View><Text style={s.recommendationMeta}>{recommendation.lesson.progress_percent}% complete · {recommendation.course.title}</Text><Link href={`/lesson/${recommendation.lesson.id}`} asChild><Pressable style={s.recommendationButton}><Text style={s.recommendationButtonText}>{recommendation.kind==="resume"?"Resume lesson →":"Start next lesson →"}</Text></Pressable></Link></> :recommendationError?<Text style={s.body}>We couldn’t load your next lesson right now. Check your connection and try again.</Text>:<Text style={s.body}>{recommendationAvailability==="no_unfinished_published_lessons"?"Brilliant work — you have completed every currently published lesson in this learning path. More lessons will appear here as they are released.":learningDirection==="en_to_ml"?"Reviewed Malayalam lessons are still being prepared. Your learning direction is saved, and this section will update when lessons are published.":"Your first lesson is being prepared. It will appear here as soon as an eligible lesson is published."}</Text>}</SurfaceCard>
    <View style={s.sectionHead}><Text style={s.sectionTitle}>Your learning activity</Text><Text style={s.sectionMeta}>LIVE ACCOUNT DATA</Text></View>
    <View style={s.statsRow}><SurfaceCard soft><Text style={s.statValue}>{active?conversations.length:"—"}</Text><Text style={s.statLabel}>Saved conversations</Text></SurfaceCard><SurfaceCard><Text style={[s.statValue,{color:active?colors.success:colors.warning}]}>{active?"Active":"Free access"}</Text><Text style={s.statLabel}>Subscription</Text></SurfaceCard></View>
    <SurfaceCard><View style={s.cardHeading}><Text style={s.cardTitle}>Continue a conversation</Text><Link href="/gabroo" style={s.textLink}>Open all →</Link></View>{!active?<Text style={s.body}>Your free English analysis and account remain available. Choose a plan from your account to unlock Gabroo conversations.</Text>:conversations.length===0?<Text style={s.body}>Your conversations will appear here after your first chat with Gabroo.</Text>:conversations.slice(0,3).map(item=><Link key={item.id} href="/gabroo" asChild><Pressable style={s.conversation}><View style={s.conversationIcon}><Text>💬</Text></View><View style={s.conversationCopy}><Text style={s.conversationTitle}>{item.title??"Conversation with Gabroo"}</Text><Text style={s.conversationMeta}>{item.turn_count} exchanges · {new Date(item.updated_at).toLocaleDateString()}</Text></View><Text style={s.chevron}>›</Text></Pressable></Link>)}</SurfaceCard>
@@ -78,5 +90,6 @@ const s=StyleSheet.create({
  sectionHead:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginTop:4},sectionTitle:{fontSize:17,fontWeight:"900",color:colors.text},sectionMeta:{fontSize:9,fontWeight:"900",letterSpacing:1,color:colors.textMuted},statsRow:{flexDirection:"row",gap:10},statValue:{fontSize:23,fontWeight:"900",color:colors.primaryStrong},statLabel:{fontSize:11,color:colors.textMuted,marginTop:5},
  cardHeading:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginBottom:8},cardTitle:{fontSize:16,fontWeight:"900",color:colors.text,marginTop:4},directionOption:{flexDirection:"row",alignItems:"center",padding:13,borderRadius:radius.md,borderWidth:1,borderColor:colors.border,backgroundColor:colors.surface,marginTop:10,gap:10},directionSelected:{borderColor:colors.primary,backgroundColor:"#F5EFFF"},directionCopy:{flex:1},directionTitle:{fontSize:13,fontWeight:"900",color:colors.text},directionSub:{fontSize:10,color:colors.textMuted,marginTop:4},directionMark:{fontSize:20,fontWeight:"900",color:colors.primary},directionNote:{fontSize:10,lineHeight:15,color:colors.textMuted,marginTop:9},textLink:{fontSize:11,fontWeight:"900",color:colors.primary},body:{fontSize:12,lineHeight:18,color:colors.textMuted,marginTop:8},conversation:{flexDirection:"row",alignItems:"center",paddingVertical:11,borderTopWidth:1,borderTopColor:colors.border,gap:10},conversationIcon:{width:34,height:34,borderRadius:12,backgroundColor:colors.surfaceSoft,alignItems:"center",justifyContent:"center"},conversationCopy:{flex:1},conversationTitle:{fontSize:12,fontWeight:"800",color:colors.text},conversationMeta:{fontSize:10,color:colors.textMuted,marginTop:4},chevron:{fontSize:23,color:colors.secondary},
  speedRow:{flexDirection:"row",alignItems:"center",justifyContent:"center",gap:25,marginTop:14},speedButton:{width:44,height:44,borderRadius:14,backgroundColor:colors.primary,alignItems:"center",justifyContent:"center"},speedButtonText:{fontSize:26,fontWeight:"700",color:"#FFFFFF"},speedValue:{alignItems:"center",minWidth:90},speedNumber:{fontSize:27,fontWeight:"900",color:colors.primaryStrong},speedCaption:{fontSize:9,fontWeight:"900",letterSpacing:1,color:colors.textMuted,marginTop:2},disabled:{opacity:.4},reset:{alignSelf:"center",padding:9,marginTop:3},resetText:{fontSize:11,fontWeight:"800",color:colors.primaryStrong},
+ recommendationTrack:{height:7,borderRadius:8,backgroundColor:colors.border,overflow:"hidden",marginTop:13},recommendationFill:{height:"100%",backgroundColor:colors.success,borderRadius:8},recommendationMeta:{fontSize:10,color:colors.textMuted,marginTop:6},recommendationButton:{alignSelf:"flex-start",backgroundColor:colors.primary,borderRadius:radius.md,paddingVertical:11,paddingHorizontal:15,marginTop:13},recommendationButtonText:{fontSize:12,fontWeight:"900",color:"#FFFFFF"},
  bottomLinks:{flexDirection:"row",justifyContent:"space-between",flexWrap:"wrap",gap:12},bottomLink:{fontSize:11,fontWeight:"800",color:colors.primary},notice:{fontSize:11,color:colors.success,textAlign:"center"},error:{backgroundColor:"#FCE8E6",padding:13,borderRadius:12},errorText:{fontSize:12,color:colors.danger},retry:{color:colors.primaryStrong,fontWeight:"900",marginTop:8},footer:{fontSize:10,color:colors.textMuted,textAlign:"center",marginTop:5}
 });

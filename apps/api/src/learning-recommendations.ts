@@ -23,12 +23,18 @@ export function selectLearningRecommendation(
  direction:"ml_to_en"|"en_to_ml"
 ):LearningRecommendation|null{
  const ordered=[...candidates].sort((a,b)=>
-  a.course_sort-b.course_sort||a.module_sort-b.module_sort||a.lesson_sort-b.lesson_sort
+  a.course_sort-b.course_sort||
+  a.module_sort-b.module_sort||
+  a.lesson_sort-b.lesson_sort||
+  a.course_id.localeCompare(b.course_id)||
+  a.module_id.localeCompare(b.module_id)||
+  a.lesson_id.localeCompare(b.lesson_id)
  );
  const resumable=ordered.find(item=>item.progress_status==="in_progress");
  const next=resumable??ordered.find(item=>item.progress_status!=="completed");
  if(!next)return null;
- const percent=Math.max(0,Math.min(100,Math.round(next.progress_percent??0)));
+ const rawPercent=next.progress_percent??0;
+ const percent=Number.isFinite(rawPercent)?Math.max(0,Math.min(100,Math.round(rawPercent))):0;
  return {
   kind:resumable?"resume":"next",
   learning_direction:direction,
