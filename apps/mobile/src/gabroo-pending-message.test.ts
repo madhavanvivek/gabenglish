@@ -85,6 +85,18 @@ describe("Gabroo pending message secure storage",()=>{
   expect(chunkKeys).toEqual([key+".v3."+previousManifest.storageId+".0"]);
  });
 
+ it("cleans newly written chunks when committing the replacement manifest fails",async()=>{
+  const previous={conversationId:"conversation-123",text:"Previously saved message",requestId};
+  await savePendingGabrooMessage(key,previous);
+  const previousManifest=JSON.parse(store.get(key)??"{}") as {storageId:string};
+  const replacement={...previous,text:"Replacement that fits in one secure storage chunk"};
+  // The first write stores the replacement chunk; the second write is the manifest commit.
+  secureStoreState.failAfterWrites=1;
+  await expect(savePendingGabrooMessage(key,replacement)).rejects.toThrow("Simulated secure storage write failure.");
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(previous);
+  expect([...store.keys()].filter(name=>name.includes(".v3."))).toEqual([key+".v3."+previousManifest.storageId+".0"]);
+ });
+
  it("reads and clears legacy v2 chunk manifests during migration",async()=>{
   const message={conversationId:"conversation-123",text:"Legacy Malayalam സന്ദേശം",requestId};
   store.set(key,JSON.stringify({format:"gabroo-pending-message-v2",requestId,chunks:1}));

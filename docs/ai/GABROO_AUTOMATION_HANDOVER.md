@@ -123,3 +123,26 @@ Poll exact-head CI for `ddfdc82cdb8ff7def033b252f37b069b73bbc90d`; if both jobs 
 - Handover refresh commit `20601e4511d45bb7eff9c513d8e299a24876cc62` is the PR #392 head at this checkpoint.
 - Exact-head push run [#53159449697](https://github.com/madhavanvivek/gabenglish/actions/runs/53159449697) and PR run [#53159454376](https://github.com/madhavanvivek/gabenglish/actions/runs/53159454376) were discovered for `20601e4511d45bb7eff9c513d8e299a24876cc62`. Both were still in progress at the last job poll; API and mobile jobs were running in each. Final conclusions are not yet available.
 - PR #391 exact current head `1ab47b7ff0c15d1ca77d27f1e164a612a663d64a` was checked independently. Push run [#53102733661](https://github.com/madhavanvivek/gabenglish/actions/runs/53102733661) and PR run [#53102739736](https://github.com/madhavanvivek/gabenglish/actions/runs/53102739736) both completed successfully, with API and mobile jobs passing in both. PR #391 remains open/draft and unmerged.
+
+
+## Automation continuity update — 2027-01-02 09:55 IST
+
+### Repository snapshot and exact-head validation
+- Active PR #392 is open, draft, unmerged and mergeable; branch `feat/free-class-one-device-test`, base `foundation/android-device-acceptance`.
+- Starting head: `b0a217c909aeec1ee921f9696e7eb6054cd7fedb`. No submitted reviews or inline review threads were present.
+- Exact-head push workflow [#53159481072](https://github.com/madhavanvivek/gabenglish/actions/runs/53159481072) and pull-request workflow [#53159485708](https://github.com/madhavanvivek/gabenglish/actions/runs/53159485708) completed successfully on `b0a217c909aeec1ee921f9696e7eb6054cd7fedb`; API and mobile jobs succeeded in both.
+- The handover file is maintained on this active branch and was not found on `main`; older historical entries above are not current-state assertions unless refreshed here.
+
+### Work completed in this run
+- Added a regression in `apps/mobile/src/gabroo-pending-message.test.ts` for the manifest-commit failure boundary: the replacement chunk write succeeds, the manifest write fails, the newly written chunk is removed, and the prior message remains readable.
+- This complements the existing partial-chunk-write failure test and covers the final atomic-commit step in V3 SecureStore replacement.
+- Test and handover updates are committed together on PR #392. CI for the new commit must be checked separately. No local test runner was available in this connector-only session.
+
+### Current blockers / approvals
+- Android device/emulator acceptance remains outstanding for the end-to-end lesson-to-Gabroo flow, Malayalam rendering and lifecycle behaviour.
+- PR #391 voice-confirmation work remains a separate open draft; its integration with the current recovery path needs review.
+- Beginner Malayalam/English content requires educator, Kerala Malayalam editor and learning-designer review before publication.
+- No provider or voice selected; no paid API usage; no merge or production deployment.
+
+### Single next implementation step
+- Verify exact-head CI for this new PR #392 commit, then inspect PR #391's current head and its transcript-confirmation handoff against pending-message recovery, keeping the architecture provider-independent.
