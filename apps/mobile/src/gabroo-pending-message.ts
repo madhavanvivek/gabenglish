@@ -4,6 +4,8 @@ export type PendingGabrooMessage = {
  conversationId:string;
  text:string;
  requestId:string;
+ /** Provider-independent receipt reference used to bind an explicitly reviewed transcript to one send attempt. */
+ voiceReceiptId?:string;
 };
 
 type PendingManifestV2 = {
@@ -56,7 +58,7 @@ function isManifest(value:unknown):value is PendingManifest{
 function isPendingMessage(value:unknown):value is PendingGabrooMessage{
  if(!value||typeof value!=="object")return false;
  const item=value as Partial<PendingGabrooMessage>;
- return typeof item.conversationId==="string"&&item.conversationId.trim().length>0&&typeof item.text==="string"&&item.text.trim().length>0&&isRequestId(item.requestId);
+ return typeof item.conversationId==="string"&&item.conversationId.trim().length>0&&typeof item.text==="string"&&item.text.trim().length>0&&isRequestId(item.requestId)&&(item.voiceReceiptId===undefined||(typeof item.voiceReceiptId==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.voiceReceiptId)));
 }
 
 function manifestStorageId(manifest:PendingManifest){
