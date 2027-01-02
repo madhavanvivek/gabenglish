@@ -157,3 +157,36 @@ Poll exact-head CI for `ddfdc82cdb8ff7def033b252f37b069b73bbc90d`; if both jobs 
 
 ### Updated single next implementation step
 - First poll both workflows for `73b8f062349eeb54b5d65672117e60f1cfa64e9c` to completion. If green, implement and test the minimal compatible `voiceReceiptId` persistence/validation contract on the active learner branch, preserving provider independence and not consuming or exposing receipts prematurely.
+
+## Automation continuity update — 2027-01-02 21:02 IST
+
+### Repository snapshot
+- PR #392 remains open, draft, unmerged, base `foundation/android-device-acceptance`, head branch `feat/free-class-one-device-test`.
+- Exact current head after this run's code/test commits: `75690352c174191140fbd54f31fcffe7f9c38dc0`.
+- PR #392 has no submitted review and no inline review threads at this checkpoint.
+- PR #391 remains open/draft/unmerged at `1ab47b7ff0c15d1ca77d27f1e164a612a663d64a`; it is the separate explicit-transcript-confirmation branch. No attempt was made to merge or transplant that branch.
+- Recent repository inventory includes open PRs #391–#394 plus a large set of earlier curriculum and UI drafts. This run continued on #392 and created no new PR.
+
+### Completed in this run
+- Re-read the current #392 pending-message implementation and tests, and compared the pending-message contract with PR #391's current branch.
+- Added optional `voiceReceiptId` to the provider-independent pending-message model. If present, it must be a UUID; malformed receipt identifiers are rejected before SecureStore writes. Existing text-only pending messages remain compatible.
+- Added tests for receipt metadata round-trip through the existing v3 chunk manifest and rejection of malformed receipt metadata.
+- Commits:
+  - [`e8130ee8734d107f4342385b005cb5dc5f6856dc`](https://github.com/madhavanvivek/gabenglish/commit/e8130ee8734d107f4342385b005cb5dc5f6856dc) — `feat(mobile): preserve validated Gabroo voice receipt in pending messages`.
+  - [`75690352c174191140fbd54f31fcffe7f9c38dc0`](https://github.com/madhavanvivek/gabenglish/commit/75690352c174191140fbd54f31fcffe7f9c38dc0) — `test(mobile): cover Gabroo voice receipt recovery metadata`.
+- The current #392 code still does not create or consume voice receipts in the UI; this is deliberately only a backward-compatible storage contract. Full transcript/receipt send and terminal-receipt recovery integration must be reconciled against PR #391's API and UI contract before use.
+- No local test command was run in this connector-only environment.
+
+### Exact-head CI
+- For exact head `75690352c174191140fbd54f31fcffe7f9c38dc0`, push workflow [#53318016492](https://github.com/madhavanvivek/gabenglish/actions/runs/53318016492) and pull-request workflow [#53318020543](https://github.com/madhavanvivek/gabenglish/actions/runs/53318020543) were discovered.
+- Both runs were still in progress at the latest job poll. API and mobile jobs had started; package installation was still running in the mobile job and API containers were initializing. No pass is claimed for this head.
+
+### Blockers and approvals
+- Verify both exact-head workflows through completion and inspect any failed job logs.
+- Physical Android acceptance remains outstanding for lesson-to-Gabroo handoff, Malayalam rendering, transcript confirmation, pending recovery and interruption/lifecycle behaviour.
+- PR #391's receipt reservation/terminal-error semantics still require a deliberate integration review before the optional receipt field is wired into the learner send path.
+- Beginner curriculum requires educator, fluent Kerala Malayalam editor and learning-designer review before publication.
+- Provider/voice selection, paid API use, merge and production deployment remain unauthorized and untouched.
+
+### Single next implementation step
+- Poll push run #53318016492 and PR run #53318020543 for exact head `75690352c174191140fbd54f31fcffe7f9c38dc0`; fix any API/mobile failure, then review PR #391's exact current receipt lifecycle and wire the receipt through the #392 learner send/recovery path only if the API contract can be integrated without changing provider selection or exposing receipt data.
