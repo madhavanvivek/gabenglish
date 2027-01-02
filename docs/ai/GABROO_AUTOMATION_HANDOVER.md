@@ -146,3 +146,14 @@ Poll exact-head CI for `ddfdc82cdb8ff7def033b252f37b069b73bbc90d`; if both jobs 
 
 ### Single next implementation step
 - Verify exact-head CI for this new PR #392 commit, then inspect PR #391's current head and its transcript-confirmation handoff against pending-message recovery, keeping the architecture provider-independent.
+
+
+### Follow-up repository and voice-branch inspection — 2027-01-02 10:02 IST
+- Repository branch inventory and open-PR listing were refreshed. The repository has a large number of draft feature/content branches; this run kept the active learner recovery change on PR #392 rather than creating another stack.
+- PR #392 new head `73b8f062349eeb54b5d65672117e60f1cfa64e9c` is open/draft and currently reported mergeable. Exact-head push run [#53248063169](https://github.com/madhavanvivek/gabenglish/actions/runs/53248063169) and PR run [#53248069047](https://github.com/madhavanvivek/gabenglish/actions/runs/53248069047) were created; at the last poll both API and mobile jobs were still in progress. Do not claim these checks passed.
+- PR #391 remains open/draft, head `1ab47b7ff0c15d1ca77d27f1e164a612a663d64a`, base `fix/gabroo-lesson-speaking-direction`. Its exact-head push run [#53102733661](https://github.com/madhavanvivek/gabenglish/actions/runs/53102733661) and PR run [#53102739736](https://github.com/madhavanvivek/gabenglish/actions/runs/53102739736) both passed API and mobile jobs.
+- Integration gap identified: PR #391's pending-message model carries optional `voiceReceiptId` and tight UUID/length validation; PR #392's current model does not yet carry that field and uses a different storage-ID validation policy. Because #391 is based on a different speaking-direction branch, do not merge or blindly cherry-pick it. Reconcile the contract deliberately with regression tests before enabling the combined voice-recovery path.
+- New regression on PR #392 covers failure after replacement chunks are written but before the manifest is committed. It verifies rollback of the new chunk and continued readability of the old message. No local test execution was available; CI is the next verification source.
+
+### Updated single next implementation step
+- First poll both workflows for `73b8f062349eeb54b5d65672117e60f1cfa64e9c` to completion. If green, implement and test the minimal compatible `voiceReceiptId` persistence/validation contract on the active learner branch, preserving provider independence and not consuming or exposing receipts prematurely.
