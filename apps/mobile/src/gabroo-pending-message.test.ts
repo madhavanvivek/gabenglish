@@ -29,6 +29,18 @@ describe("Gabroo pending message secure storage",()=>{
   expect(store.size).toBe(0);
  });
 
+ it("round-trips a validated voice receipt with its pending transcript",async()=>{
+  const message={conversationId:"conversation-123",text:"I would like to practise ordering tea.",requestId,voiceReceiptId:"323e4567-e89b-42d3-a456-426614174000"};
+  await savePendingGabrooMessage(key,message);
+  await expect(readPendingGabrooMessage(key)).resolves.toEqual(message);
+ });
+
+ it("rejects a malformed voice receipt before writing secure storage",async()=>{
+  const message={conversationId:"conversation-123",text:"Please help me practise.",requestId,voiceReceiptId:"not-a-receipt"};
+  await expect(savePendingGabrooMessage(key,message)).rejects.toThrow("Pending Gabroo message is invalid.");
+  expect(store.size).toBe(0);
+ });
+
  it("round-trips a long message through bounded secure-store chunks",async()=>{
   const message={conversationId:"conversation-123",text:"മലയാളം English ".repeat(700),requestId};
   await savePendingGabrooMessage(key,message);
